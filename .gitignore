@@ -1,0 +1,31 @@
+# 本地环境与密钥（示例文件除外）
+.env
+.env.*
+!.env.example
+
+# Python 缓存与测试产物
+__pycache__/
+*.py[cod]
+.venv/
+.pytest-tmp/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# 依赖与构建产物
+dist/
+build/
+node_modules/
+
+# 日志、系统与编辑器文件
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# 本地工具记忆与工作状态
+.workbuddy/

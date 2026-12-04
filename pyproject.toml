@@ -1,0 +1,8 @@
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+exclude = ["alembic/versions", ".venv", "frontend/node_modules", "frontend/dist", ".pytest-tmp"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]
+ignore = ["E501", "B008"]  # B008: FastAPI Depends/File 依赖注入的标准写法

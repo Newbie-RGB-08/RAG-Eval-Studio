@@ -1,0 +1,12 @@
+# S3 协议兼容轻量对象存储（受限网络验证用）
+#
+# 背景：本机网络无法拉取 minio/minio 官方镜像（镜像加速器对 MinIO 分发受限，
+# 直连 docker.io / quay.io / dl.minio.org 均不可达）。本镜像基于 s3rver 提供
+# 标准 S3 API（与 MinIO 同协议），用于在受限网络下验证对象存储链路的
+# 真实读写行为。生产部署仍以 docker-compose.yml 的 minio/minio 为准，
+# 网络恢复后可直接用主编排文件复验。
+FROM node:20-alpine
+RUN npm config set registry https://registry.npmmirror.com \
+    && npm install -g s3rver@3.7.1
+EXPOSE 9000
+CMD ["s3rver", "--directory", "/data", "--port", "9000", "--address", "0.0.0.0"]

@@ -1,0 +1,32 @@
+# 受限网络验证 override：用 s3rver（S3 协议兼容）替代 minio/minio 官方镜像。
+# 使用方式：docker compose -f docker-compose.yml -f docker-compose.s3lite.yml up -d
+# 说明：主文件 docker-compose.yml 保持 MinIO 官方镜像不变；网络恢复后无需此文件。
+services:
+  api:
+    # s3rver 内置凭证固定为 S3RVER/S3RVER（主编排仍用 minioadmin/minioadmin）
+    environment:
+      MINIO_ACCESS_KEY: S3RVER
+      MINIO_SECRET_KEY: S3RVER
+
+  minio:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.s3lite
+    # s3rver 以目录为 bucket；默认凭证与 .env 的 minioadmin 不同，放行签名校验
+    entrypoint: ["/bin/sh", "-c", "mkdir -p /data/rag-docs && exec s3rver --directory /data --port 9000 --address 0.0.0.0 --allow-mismatched-signatures --no-vhost-buckets"]
+    command: []
+    volumes: ["minio_data:/data"]
+    ports: ["9000:9000"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:9000', r => process.exit(r.statusCode < 500 ? 0 : 1)).on('error', () => process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  init-minio:
+    # bucket 已由 minio 服务的 entrypoint 预置，此服务退化为就绪门禁
+    image: alpine:3.20
+    entrypoint: ["echo"]
+    command: ["s3lite mode: bucket rag-docs pre-created by minio entrypoint"]
+    depends_on:
+      minio: {condition: service_healthy}
